@@ -262,46 +262,7 @@
             var client = HttpClientFactory.CreateClient();
             client.BaseAddress = new Uri(NavigationManager.BaseUri);
 
-            var capabilities = await client.GetFromJsonAsync<UploadCapabilitiesResponse>("/api/uploads/capabilities");
-            if (capabilities?.DirectUploadEnabled != true)
-            {
-                await UploadViaServerAsync(client);
-                return;
-            }
-
-            var initiateResponse = await client.PostAsJsonAsync("/api/uploads/initiate", new UploadInitiateRequest
-            {
-                FileName = selectedFile.Name,
-                FileSize = selectedFile.Size,
-                ContentType = selectedFile.ContentType
-            });
-
-            if (!initiateResponse.IsSuccessStatusCode)
-                throw new InvalidOperationException(await initiateResponse.Content.ReadAsStringAsync());
-
-            var initiatePayload = await initiateResponse.Content.ReadFromJsonAsync<UploadInitiateResponse>();
-            if (initiatePayload == null)
-                throw new InvalidOperationException("Could not initiate upload.");
-
-            await JS.InvokeVoidAsync(
-                "socialVideotorUpload.uploadSelectedFile",
-                "raw-video-file",
-                initiatePayload.UploadUrl,
-                string.IsNullOrWhiteSpace(selectedFile.ContentType) ? DefaultUploadContentType : selectedFile.ContentType);
-
-            var completeResponse = await client.PostAsJsonAsync("/api/uploads/complete", new UploadCompleteRequest
-            {
-                JobId = initiatePayload.JobId,
-                BlobName = initiatePayload.BlobName
-            });
-
-            if (!completeResponse.IsSuccessStatusCode)
-                throw new InvalidOperationException(await completeResponse.Content.ReadAsStringAsync());
-
-            currentJob = await completeResponse.Content.ReadFromJsonAsync<RawClipJob>();
-            if (currentJob == null)
-                throw new InvalidOperationException("Upload completed but no job was returned.");
-            StartPolling();
+            await UploadViaServerAsync(client);
         }
         catch (Exception ex)
         {

@@ -28,8 +28,8 @@ requirements must be considered separately.
   multi-track video timeline.
 - Social platform targets describe export choices; direct publication is not
   implemented.
-- Direct Azure uploads are optional and disabled without configuration; use
-  local storage and ordinary uploads offline.
+- Uploads use the local application server and local storage. There are no
+  cloud-storage integrations or live publishing integrations.
 - The app has not been hardened for a public multi-user deployment.
 
 See [ROADMAP.md](ROADMAP.md) for proposed editor milestones.
