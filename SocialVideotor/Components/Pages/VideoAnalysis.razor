@@ -1,0 +1,262 @@
+@page "/video-analysis/{projectId}"
+@using SocialVideotor.Models
+@using SocialVideotor.Services
+@inject IProjectService ProjectService
+@inject NavigationManager NavigationManager
+@rendermode InteractiveServer
+
+<PageTitle>Video Analysis - SocialVideotor</PageTitle>
+
+@if (project == null)
+{
+    <FluentProgressRing />
+}
+else
+{
+    <FluentStack Orientation="Orientation.Vertical" Style="gap: 24px;">
+        <FluentStack Orientation="Orientation.Horizontal" VerticalAlignment="VerticalAlignment.Center" Style="justify-content: space-between;">
+            <FluentStack Orientation="Orientation.Horizontal" VerticalAlignment="VerticalAlignment.Center" Style="gap: 12px;">
+                <FluentButton Appearance="Appearance.Outline" OnClick="@GoBack">
+                    <FluentIcon Value="@(new Icons.Regular.Size20.ArrowLeft())" />
+                </FluentButton>
+                <div>
+                    <h2 style="margin: 0;">@project.Name</h2>
+                    <p style="margin: 4px 0 0 0; color: var(--neutral-foreground-hint); font-size: 0.85rem;">@project.VideoUrl</p>
+                </div>
+            </FluentStack>
+            <FluentStack Orientation="Orientation.Horizontal" Style="gap: 8px;">
+                <FluentButton Appearance="Appearance.Accent" OnClick="@GoToEditor" Disabled="@(!project.Clips.Any(c => c.IsSelected))">
+                    <FluentIcon Value="@(new Icons.Regular.Size20.Edit())" Slot="start" />
+                    Edit Selected Clips
+                </FluentButton>
+            </FluentStack>
+        </FluentStack>
+
+        <FluentStack Orientation="Orientation.Horizontal" Style="gap: 24px;" VerticalAlignment="VerticalAlignment.Top">
+            <FluentCard Style="padding: 20px; flex: 1;">
+                <FluentStack Orientation="Orientation.Vertical" Style="gap: 12px;">
+                    <h3 style="margin: 0;">📹 Video Info</h3>
+                    <div>
+                        <FluentLabel>Duration</FluentLabel>
+                        <p style="margin: 4px 0;">@FormatDuration(project.VideoDuration)</p>
+                    </div>
+                    <div>
+                        <FluentLabel>Platforms</FluentLabel>
+                        <FluentStack Orientation="Orientation.Horizontal" Style="gap: 8px; margin-top: 4px; flex-wrap: wrap;">
+                            @foreach (var platform in project.TargetPlatforms)
+                            {
+                                <FluentBadge Appearance="Appearance.Accent">@GetPlatformEmoji(platform) @platform</FluentBadge>
+                            }
+                        </FluentStack>
+                    </div>
+                    <div>
+                        <FluentLabel>Status</FluentLabel>
+                        <FluentBadge Appearance="Appearance.Accent" Style="margin-top: 4px;">@project.Status</FluentBadge>
+                    </div>
+                </FluentStack>
+            </FluentCard>
+
+        </FluentStack>
+
+        <FluentCard Style="padding: 20px;">
+            <FluentStack Orientation="Orientation.Vertical" Style="gap: 16px;">
+                <FluentStack Orientation="Orientation.Horizontal" VerticalAlignment="VerticalAlignment.Center" Style="justify-content: space-between;">
+                    <h3 style="margin: 0;">🎬 Clips (@project.Clips.Count)</h3>
+                    <FluentButton Appearance="Appearance.Outline" OnClick="@AddNewClip">
+                        <FluentIcon Value="@(new Icons.Regular.Size20.Add())" Slot="start" />
+                        Add Clip
+                    </FluentButton>
+                </FluentStack>
+
+                @if (!project.Clips.Any())
+                {
+                    <div style="text-align: center; padding: 32px; color: var(--neutral-foreground-hint);">
+                        No clips yet. Add a clip to begin editing.
+                    </div>
+                }
+                else
+                {
+                    <span style="font-size: 0.85rem; color: var(--neutral-foreground-hint);">
+                        Advisory guidance highlights stronger clips, but you can always ignore it.
+                    </span>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px;">
+                        @foreach (var clip in project.Clips)
+                        {
+                            var advisory = GetAdvisory(clip);
+
+                            <div style="border: 2px solid @(clip.IsSelected ? "var(--accent-fill-rest)" : "var(--neutral-stroke-rest)"); border-radius: 8px; padding: 16px; cursor: pointer; transition: all 0.2s;"
+                                 @onclick="@(() => ToggleClipSelection(clip))">
+                                <FluentStack Orientation="Orientation.Vertical" Style="gap: 8px;">
+                                    <FluentStack Orientation="Orientation.Horizontal" VerticalAlignment="VerticalAlignment.Center" Style="justify-content: space-between;">
+                                        <span style="font-weight: 600;">@clip.Title</span>
+                                        <FluentStack Orientation="Orientation.Horizontal" Style="gap: 6px;">
+                                            @if (advisory.IsRecommended)
+                                            {
+                                                <FluentBadge Appearance="Appearance.Accent">Recommended</FluentBadge>
+                                            }
+                                            @if (clip.IsSelected)
+                                            {
+                                                <FluentBadge Appearance="Appearance.Accent">✓ Selected</FluentBadge>
+                                            }
+                                        </FluentStack>
+                                    </FluentStack>
+                                    <FluentStack Orientation="Orientation.Horizontal" Style="gap: 8px;">
+                                        <span style="font-size: 0.85rem; color: var(--neutral-foreground-hint);">
+                                            @FormatTime(clip.StartTime) - @FormatTime(clip.EndTime)
+                                        </span>
+                                        <span style="font-size: 0.85rem; color: var(--neutral-foreground-hint);">
+                                            (@FormatDuration(clip.Duration))
+                                        </span>
+                                    </FluentStack>
+                                    @if (!string.IsNullOrEmpty(clip.Description))
+                                    {
+                                        <p style="margin: 0; font-size: 0.85rem; color: var(--neutral-foreground-hint);">@clip.Description</p>
+                                    }
+                                    <FluentStack Orientation="Orientation.Horizontal" Style="gap: 8px; flex-wrap: wrap;">
+                                        @foreach (var reason in advisory.Reasons)
+                                        {
+                                            <FluentBadge aria-label="@($"Advisory reason: {reason}")">@reason</FluentBadge>
+                                        }
+                                        @if (advisory.Reasons.Count > 0)
+                                        {
+                                            <FluentBadge Appearance="Appearance.Neutral" aria-label="@($"Recommendation confidence level: {advisory.Confidence}")">
+                                                Confidence: @advisory.Confidence
+                                            </FluentBadge>
+                                        }
+                                    </FluentStack>
+                                    <FluentStack Orientation="Orientation.Horizontal" Style="gap: 8px;">
+                                        <FluentBadge>@clip.TextTiles.Count tile(s)</FluentBadge>
+                                    </FluentStack>
+                                </FluentStack>
+                            </div>
+                        }
+                    </div>
+                }
+            </FluentStack>
+        </FluentCard>
+    </FluentStack>
+}
+
+@code {
+    [Parameter] public string ProjectId { get; set; } = string.Empty;
+    private static readonly char[] WordSeparators = [' ', '\t', '\r', '\n', '.', ',', ':', ';', '!', '?', '-', '_', '/', '\\', '(', ')', '[', ']', '{', '}', '"', '\''];
+
+    private VideoProject? project;
+
+    protected override void OnInitialized()
+    {
+        project = ProjectService.GetProject(ProjectId);
+    }
+
+    private void ToggleClipSelection(VideoClip clip)
+    {
+        clip.IsSelected = !clip.IsSelected;
+        if (project != null) ProjectService.UpdateProject(project);
+        StateHasChanged();
+    }
+
+    private void AddNewClip()
+    {
+        if (project == null) return;
+        var newClip = new VideoClip
+        {
+            Title = $"Clip {project.Clips.Count + 1}",
+            StartTime = 0,
+            EndTime = 30,
+            Description = "Custom clip"
+        };
+        ProjectService.AddClipToProject(project.Id, newClip);
+        project = ProjectService.GetProject(ProjectId);
+        StateHasChanged();
+    }
+
+    private void GoBack() => NavigationManager.NavigateTo("/");
+    private void GoToEditor() => NavigationManager.NavigateTo($"/clip-editor/{ProjectId}");
+
+    private string GetPlatformEmoji(SocialPlatform platform) => platform switch
+    {
+        SocialPlatform.Facebook => "📘",
+        SocialPlatform.Instagram => "📸",
+        SocialPlatform.YouTube => "▶️",
+        SocialPlatform.TikTok => "🎵",
+        _ => "📱"
+    };
+
+    private string FormatDuration(double seconds)
+    {
+        var ts = TimeSpan.FromSeconds(seconds);
+        return ts.TotalMinutes >= 1 ? $"{(int)ts.TotalMinutes}m {ts.Seconds}s" : $"{ts.Seconds}s";
+    }
+
+    private string FormatTime(double seconds)
+    {
+        var ts = TimeSpan.FromSeconds(seconds);
+        return ts.ToString(@"m\:ss");
+    }
+
+    private static (bool IsRecommended, string Confidence, List<string> Reasons) GetAdvisory(VideoClip clip)
+    {
+        const int HookSignalWeight = 2;
+        const int MessageSignalWeight = 2;
+        const int MediumConfidenceThreshold = 2;
+        const int HighConfidenceThreshold = 4;
+        const int RecommendationThreshold = 2;
+
+        var reasons = new List<string>();
+        var score = 0;
+        var searchableText = $"{clip.Title ?? string.Empty} {clip.Description ?? string.Empty}";
+        var searchableWords = GetWordSet(searchableText);
+
+        if (HasGoodHookSignal(clip, searchableWords))
+        {
+            reasons.Add("Good hook");
+            score += HookSignalWeight;
+        }
+
+        if (HasStrongMessageSignal(searchableWords))
+        {
+            reasons.Add("Strong message");
+            score += MessageSignalWeight;
+        }
+
+        var confidence = DetermineConfidenceLevel(score, MediumConfidenceThreshold, HighConfidenceThreshold);
+        var isRecommended = score >= RecommendationThreshold;
+
+        return (isRecommended, confidence, reasons);
+    }
+
+    private static bool HasGoodHookSignal(VideoClip clip, HashSet<string> searchableWords)
+    {
+        if (!string.IsNullOrWhiteSpace(clip.HookText))
+        {
+            return true;
+        }
+
+        return ContainsKeyword(searchableWords, "hook", "opening", "attention");
+    }
+
+    private static bool HasStrongMessageSignal(HashSet<string> searchableWords)
+    {
+        return ContainsKeyword(searchableWords, "key", "core", "message", "takeaway");
+    }
+
+    private static string DetermineConfidenceLevel(int score, int mediumConfidenceThreshold, int highConfidenceThreshold)
+    {
+        if (score >= highConfidenceThreshold) return "High";
+        if (score >= mediumConfidenceThreshold) return "Medium";
+        return "Low";
+    }
+
+    private static HashSet<string> GetWordSet(string searchableText)
+    {
+        return searchableText
+            .Split(WordSeparators,
+                StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+    }
+
+    private static bool ContainsKeyword(HashSet<string> searchableWords, params string[] keywords)
+    {
+        return keywords.Any(searchableWords.Contains);
+    }
+}
