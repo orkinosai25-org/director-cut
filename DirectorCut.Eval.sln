@@ -1,0 +1,24 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DirectorCut.Core", "src/DirectorCut.Core/DirectorCut.Core.csproj", "{E0D79C2C-E0E4-48A5-919C-6377B0878A67}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DirectorCut.Eval.Tests", "tests/DirectorCut.Eval.Tests/DirectorCut.Eval.Tests.csproj", "{62C35F1C-7A09-469F-B8D3-3C2551A332D7}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{E0D79C2C-E0E4-48A5-919C-6377B0878A67}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E0D79C2C-E0E4-48A5-919C-6377B0878A67}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E0D79C2C-E0E4-48A5-919C-6377B0878A67}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E0D79C2C-E0E4-48A5-919C-6377B0878A67}.Release|Any CPU.Build.0 = Release|Any CPU
+		{62C35F1C-7A09-469F-B8D3-3C2551A332D7}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{62C35F1C-7A09-469F-B8D3-3C2551A332D7}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{62C35F1C-7A09-469F-B8D3-3C2551A332D7}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{62C35F1C-7A09-469F-B8D3-3C2551A332D7}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal

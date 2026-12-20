@@ -3,6 +3,8 @@
 *.suo
 *.cache
 *.pdb
+*.dll
+*.exe
 *.ilk
 *.meta
 *.obj
@@ -34,7 +36,6 @@ bld/
 
 # NuGet
 *.nupkg
-!/offline-packages/*.nupkg
 *.snupkg
 .nuget/packages/
 packages/

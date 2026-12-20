@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../SocialVideotor/Models/*.cs" Link="Models/%(Filename)%(Extension)" />
+    <Compile Include="../../SocialVideotor/Services/IProjectService.cs" Link="Services/IProjectService.cs" />
+    <Compile Include="../../SocialVideotor/Services/ProjectService.cs" Link="Services/ProjectService.cs" />
+  </ItemGroup>
+</Project>

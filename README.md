@@ -5,10 +5,32 @@ repository is a separate version of the SocialVideotor project; its project
 and clip editing, local uploads and FFmpeg processing are a starting point for
 a more capable video editor.
 
-## Run offline
+## Offline evaluation
 
-The .NET 8 SDK is required. NuGet packages used by the app are included in
-`offline-packages`; `NuGet.Config` restricts restore to that directory.
+`DirectorCut.Eval.sln` targets .NET 8 and uses only the .NET base class library,
+with no NuGet packages. It links the existing project, clip, text overlay and
+raw-clip models and the in-memory project service. The Blazor host and video
+processing are not part of this solution; there are no cloud publishing
+adapters in the application. No FFmpeg executables or compiled .NET binaries
+are bundled in the repository.
+
+With the .NET 8 SDK installed, restore using the repository as a local package
+source to avoid contacting any configured network feeds, then build and run
+the evaluation checks:
+
+```sh
+dotnet restore DirectorCut.Eval.sln --source .
+dotnet build DirectorCut.Eval.sln --no-restore
+dotnet run --project tests/DirectorCut.Eval.Tests --no-build
+```
+
+The evaluation checks are a console program, not a NuGet-based test framework;
+a failing check returns a nonzero exit code.
+
+## Run the web app
+
+The Blazor application is separate from the offline evaluation solution. Its
+Fluent UI dependencies must be restored from a configured NuGet source:
 
 ```sh
 dotnet restore SocialVideotor/SocialVideotor.csproj
